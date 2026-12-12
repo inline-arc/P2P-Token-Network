@@ -1,4 +1,4 @@
-module example/m/v2
+module p2p-network
 
 go 1.27.0
 
