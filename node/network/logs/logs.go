@@ -54,3 +54,29 @@ func Err(l *slog.Logger, msg string, err error) {
 		slog.String("err", se.Error()),
 	)
 }
+
+// Book renders a status log book in order. It is the only renderer of stream
+// status changes: status records, logs prints.
+func Book(l *slog.Logger, b *status.Book) {
+	for _, s := range b.Entries() {
+		attrs := []any{
+			slog.Time("at", s.At),
+			slog.String("status", s.Event.String()),
+			slog.String("role", s.Role),
+			slog.String("protocol", s.Protocol),
+			slog.String("from", s.From),
+			slog.String("to", s.To),
+		}
+		if s.Message != "" {
+			attrs = append(attrs, slog.String("message", s.Message))
+		}
+		if s.Err != nil {
+			attrs = append(attrs, slog.String("err", s.Err.Error()))
+		}
+		if s.Event == status.StreamFailed {
+			l.Error("stream status", attrs...)
+			continue
+		}
+		l.Info("stream status", attrs...)
+	}
+}
